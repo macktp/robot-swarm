@@ -1,0 +1,26 @@
+The solver comprises five parts:
+
+Part 1: Reorganize the pallets into the first few rows of the floor.
+
+The goal is to take one pallet for each SKU and move it into the first few rows of the warehouse. Sort the SKUs and new forward pallet positions by desirability: higher frequency in the order list for SKUs, and proximity to the center column and fulfillment row for pallet positions. We can then match the corresponding quantiles with the Hungarian algorithm to minimize the cost of movement. For each SKU, we choose the pallet containing it that's cheapest to move; only one pallet per SKU is moved into the new positions.
+
+Part 2: Choose the next order to fill.
+
+After the initial reorganization is done, we give a robot a new mission whenever it's idle. We look through the next few orders that can be filled, and we choose the one for a given robot according to a cost function that rewards being more efficient from the robot's starting position and penalizes using pallets that are near other robots' already planned paths. When we're close to the end of a run, we also prioritize longer orders to avoid having idle robots.
+
+Part 3: Plot a route for an order.
+
+Once we have the order, we know what SKUs we need to fulfill it. We plot the route in several steps:
+- Fix the pallet used for each SKU in the order (usually the one in the new, forward positions).
+- Build the baseline route starting from the robot's current position, using the nearest-neighbor heuristic.
+- Try finding pairs of steps to reconnect, so that a route ..., a->b, ..., c->d then becomes ..., a->c, ..., b->d.
+- Choose the squares adjacent to a pallet we'll pick from, rerouting if necessary.
+- Try another round of shuffling on the resulting path to shorten it.
+
+Part 4: Route robots along their planned routes.
+
+We use a space-time A* algorithm for planning. Routes are assigned in full on creation and committed to a reservation table; they aren't subsequently replanned. We use soft holds on the fulfillment row and backtracking to avoid deadlocks.
+
+Part 5: Restock depleted pallets.
+
+If we're going to run out of a SKU soon, we dispatch an idle robot to dock with and restock the corresponding pallet. We actually batch the restock missions together and dock multiple pallets onto the same robot, since traveling down to the restocking line is an expensive trip. The movement planning uses the same space-time A* algorithm as with orders. To keep the orders running during restocking, we cap the number of robots that can be restocking in parallel at a given time, and the robots on fulfillment missions use the reserve pallets while the forward pallets are docked and transported.

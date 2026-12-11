@@ -8,7 +8,6 @@ This repository contains a movelist for the atomsnotelectrons warehouse fulfillm
 - code/warehouse/*.py: Python code to generate the movelist from a configuration file (in the same format as BIG_ORDER.txt, but not necessarily with the same data). It uses Python 3 without any specialized libraries, and it takes about 2-2.5 minutes (wall time or CPU time; they're very close) to run the BIG_ORDER.txt scenario.
 - code/run.py: The entry point for the code, which runs the solver on a given order list.
 - code/tools/make_random_instance.py: A standalone script to generate random scenarios with randomizable orders, robots, and pallet contents and capacities.
-- code/old-version-*/*.py : Previous versions of the code.
 
 To run the solver, the syntax is:
 
